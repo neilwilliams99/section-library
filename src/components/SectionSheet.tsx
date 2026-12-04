@@ -42,12 +42,8 @@ export default function SectionSheet({ data, sel, onCopyName, onCopyProps }: Pro
 
   const { r, v } = sel;
   const g = data.groups[r.g];
-  const fab =
-    r.fab === 'Cold_Formed' ? 'Cold formed' :
-    r.fab === 'Hot_Rolled' ? 'Hot rolled / solid' :
-    r.fab || '';
   const avLabel = r.av || 'Availability not stated';
-  const subBits = [`${data.libs[g.lib].code}: ${g.name}`, avLabel, fab].filter(Boolean);
+  const subBits = [`${data.libs[g.lib].code}: ${g.name}`, avLabel].filter(Boolean);
 
   const dims: KvItem[] = DK.map((k, i) => [
     k,
