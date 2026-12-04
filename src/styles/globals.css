@@ -1,0 +1,138 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --teal:        #009292;
+  --teal-light:  #00b4b4;
+  --teal-dim:    rgba(0,146,146,0.15);
+  --teal-glow:   rgba(0,146,146,0.25);
+
+  --dark-900: #0b0f14;
+  --dark-800: #111820;
+  --dark-700: #18222e;
+  --dark-600: #1e2d3d;
+  --dark-500: #2a3f52;
+
+  --text-primary:   #e8f0f7;
+  --text-secondary: #8ba3b8;
+  --text-muted:     #4d6478;
+
+  --border:        rgba(0,146,146,0.18);
+  --border-subtle: rgba(255,255,255,0.06);
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --shadow-card: 0 4px 32px rgba(0,0,0,0.4);
+
+  --ok:   #4ade80;
+  --warn: #fbbf24;
+  --fail: #f87171;
+
+  --transition: 0.25s ease;
+  --topbar-h: 65px;
+
+  /* Section-drawing palette (maps to the original tool's tokens). */
+  --co: var(--teal);
+  --co2: var(--teal-light);
+  --ink: var(--text-primary);
+  --steel: #56658f;
+}
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'Poppins', system-ui, sans-serif;
+  background: var(--dark-900);
+  color: var(--text-primary);
+  font-weight: 300;
+  line-height: 1.5;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse 800px 400px at 20% 0%, rgba(0,146,146,0.08), transparent 60%),
+    radial-gradient(ellipse 600px 300px at 80% 100%, rgba(0,146,146,0.06), transparent 60%);
+}
+
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
+
+/* ===== TOPBAR ===== */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(11,15,20,0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.topbar-inner {
+  max-width: 1400px; margin: 0 auto;
+  padding: 14px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-logo { height: 35px; width: auto; display: block; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; gap: 8px; }
+.brand-name { font-weight: 600; font-size: 1.05rem; }
+.brand-sub  { font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono'; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  font-family: 'Poppins'; font-weight: 600; font-size: 0.85rem;
+  padding: 8px 16px; border-radius: var(--radius-sm);
+  border: none; cursor: pointer; transition: all var(--transition);
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 36px;
+}
+.btn-primary { background: var(--teal); color: white; }
+.btn-primary:hover { background: var(--teal-light); box-shadow: 0 6px 24px rgba(0,146,146,0.4); }
+.btn-ghost {
+  background: transparent; color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+.btn-ghost:hover { border-color: var(--teal); color: var(--text-primary); }
+
+/* ===== LAYOUT ===== */
+.page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 24px 24px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.card {
+  background: var(--dark-800);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+footer.page-foot {
+  max-width: 1400px; margin: 0 auto;
+  padding: 24px;
+  color: var(--text-muted); font-size: 0.78rem;
+}
+footer.page-foot p { margin: 0 0 8px; max-width: 110ch; }
+footer.page-foot p.foot-mono { font-family: 'JetBrains Mono'; text-align: center; margin-top: 18px; }
+footer.page-foot a { color: var(--teal); text-decoration: none; }
+
+/* Scrollbars */
+.st-scroll, .sheet, .sheet-card {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.st-scroll::-webkit-scrollbar,
+.sheet::-webkit-scrollbar,
+.sheet-card::-webkit-scrollbar { width: 4px; height: 6px; }
+.st-scroll::-webkit-scrollbar-track,
+.sheet::-webkit-scrollbar-track,
+.sheet-card::-webkit-scrollbar-track { background: transparent; }
+.st-scroll::-webkit-scrollbar-thumb,
+.sheet::-webkit-scrollbar-thumb,
+.sheet-card::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Australian Section Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: an engineer's reference tool, dense and exact
+   IDEA the steel section property tables in a supplier catalogue, made searchable
+   PICTURE the selected section drawn to scale, dimensioned, beside its full property sheet
+   COLOUR white ground, black ink, cobalt #1240e0 title strip and selection, pale #eef2ff zones
+   TYPE Space Grotesk 600 display + Inter text
+   LAYOUT strip, filter bar, then table left and sticky section sheet right; phone stacks sheet above table */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0b10,#e8ebf5);--mut:light-dark(#5a6072,#9aa3bb);--zone:light-dark(#eef2ff,#131a33);--line:light-dark(#d5dbec,#26304f);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--sel:light-dark(#dfe6ff,#1d2a5c);--steel:light-dark(#9aa7c7,#56658f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--co2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.strip{background:var(--co);color:#fff;padding:18px max(3vw,16px) 16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+.strip h1{font-size:clamp(26px,3.4vw,38px)}
+.strip p{margin:0;font-size:14px;opacity:.9}
+</style>
+<header class="strip">
+  <h1>Australian section library</h1>
+  <p id="src">Read from SPACE GASS 14.5 standard libraries on your PC</p>
+</header>
+
+<style>
+.bar{background:var(--zone);border-bottom:1px solid var(--line);padding:14px max(3vw,16px);display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.inp{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 12px;min-height:44px;font-size:16px}
+#q{flex:1 1 240px}
+#grp{flex:0 1 280px}
+.lab{font-size:13px;color:var(--mut);margin-right:2px}
+.req{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.req label{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+.req input{width:96px;min-height:40px;font-size:16px}
+.btn{border:1px solid var(--co2);color:var(--co2);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px;font-weight:500}
+.btn:hover{background:var(--sel)}
+.btn.solid{background:var(--co);color:#fff;border-color:var(--co)}
+details.more summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--co2);min-height:32px;display:flex;align-items:center}
+</style>
+<section class="bar" aria-label="Filters">
+  <div class="row" id="libs" role="group" aria-label="Libraries"></div>
+  <div class="row">
+    <input class="inp" id="q" type="search" placeholder="Search, e.g. 150 RHS, 310UB40, 100,shs,4" autocomplete="off">
+    <select class="inp" id="grp" aria-label="Section group"></select>
+    <span class="lab">Show</span>
+    <button class="chip" data-av="Common" aria-pressed="true">Common</button>
+    <button class="chip" data-av="Special" aria-pressed="true">Special order</button>
+    <button class="chip" data-av="Obsolete" aria-pressed="false">Obsolete</button>
+  </div>
+  <details class="more" id="reqbox">
+    <summary>Minimum properties (find the lightest section that works)</summary>
+    <div class="req" style="margin-top:8px">
+      <label>Ix ≥ <input class="inp" id="rIx" inputmode="decimal"> 10⁶mm⁴</label>
+      <label>Zx ≥ <input class="inp" id="rZx" inputmode="decimal"> 10³mm³</label>
+      <label>Sx ≥ <input class="inp" id="rSx" inputmode="decimal"> 10³mm³</label>
+      <label>Iy ≥ <input class="inp" id="rIy" inputmode="decimal"> 10⁶mm⁴</label>
+      <label>A ≥ <input class="inp" id="rA" inputmode="decimal"> mm²</label>
+      <label>d ≤ <input class="inp" id="rD" inputmode="decimal"> mm</label>
+      <button class="btn solid" id="light">Sort lightest first</button>
+      <button class="btn" id="clr">Clear</button>
+    </div>
+  </details>
+</section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);gap:0;align-items:start}
+.list{padding:12px max(2vw,12px) 40px max(3vw,16px);border-right:1px solid var(--line)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{font-weight:600;text-align:right;padding:8px 8px;border-bottom:2px solid var(--ink);white-space:nowrap;cursor:pointer;user-select:none;vertical-align:bottom}
+th small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+th.l,td.l{text-align:left}
+th[aria-sort=ascending]::after{content:" ▲";font-size:10px}
+th[aria-sort=descending]::after{content:" ▼";font-size:10px}
+td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--zone)}
+tbody tr.on{background:var(--sel)}
+td.nm{font-weight:600}
+.av{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;border:1px solid var(--line);color:var(--mut)}
+.av.Common{border-color:var(--co2);color:var(--co2)}
+tr.Obsolete td.nm{color:var(--mut);text-decoration:line-through}
+.gh td{background:var(--zone);text-align:left;font-weight:600;font-family:"Space Grotesk",sans-serif;cursor:default;padding-top:12px}
+.empty{padding:40px 0;color:var(--mut)}
+#moreBtn{margin-top:12px}
+</style>
+<main class="main">
+<div class="list">
+  <div class="meta"><span id="count">Loading section data…</span>
+    <span class="row"><button class="btn" id="csv">Copy list as CSV</button></span></div>
+  <div class="scroll"><table id="tbl"><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
+  <div id="emp" class="empty" hidden>No sections match. Try clearing the search or the minimum properties.</div>
+  <button class="btn" id="moreBtn" hidden>Show more</button>
+</div>
+
+<style>
+.sheet{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:16px max(3vw,16px) 32px 20px}
+.sheet h2{font-size:clamp(28px,3vw,36px);margin-bottom:4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 10px}
+.fig{position:relative;height:300px;background:var(--zone);border-radius:10px;margin-bottom:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--zone);stroke-width:4px}
+.kv{display:grid;grid-template-columns:auto 1fr auto;gap:0 10px;font-size:14px;margin:0 0 14px}
+.kv>div{padding:5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.kv .k{font-weight:600}.kv .d{color:var(--mut);font-size:13px}.kv .v{text-align:right;white-space:nowrap}
+.sheet h3{font-size:17px;margin:16px 0 4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.sheet{position:static;max-height:none;order:-1;border-bottom:1px solid var(--line);padding:16px}.list{border-right:0;padding:12px 16px 40px}.fig{height:240px}}
+</style>
+<aside class="sheet" id="sheet" aria-live="polite">
+  <h2 id="sn">Pick a section</h2>
+  <p class="sub" id="ss">Click any row to see it drawn with every property.</p>
+  <div class="fig" id="figbox"><svg id="fig" role="img" aria-label="Section drawing"></svg></div>
+  <div class="acts"><button class="btn" id="cpName" title="Copies the exact name SPACE GASS uses, including any *">Copy SPACE GASS name</button><button class="btn" id="cpProps">Copy properties</button></div>
+  <h3>Dimensions</h3><div class="kv" id="dims"></div>
+  <h3>Section properties</h3><div class="kv" id="props"></div>
+  <h3>Material</h3><div class="kv" id="mat"></div>
+  <p class="note" id="axnote"></p>
+</aside>
+</main>
+<div id="toast" role="status"></div>
+
+<style>
+.foot{background:var(--zone);border-top:1px solid var(--line);padding:18px max(3vw,16px);font-size:13px;color:var(--mut)}
+.foot p{margin:0 0 6px;max-width:110ch}
+</style>
+<footer class="foot">
+  <p>Source: SPACE GASS 14.5 standard section libraries (Aust300 is based on the Liberty Hot Rolled and Structural Steel Products 9th Edition). Values are as stored in SPACE GASS: A, I, J, Iw and plastic S. Elastic Z, r, mass and self-weight are derived here (Z = I/y for symmetric and singly symmetric shapes only; mass from A × 7850kg/m³ steel, 2700kg/m³ aluminium, 2500kg/m³ concrete; self-weight with g = 9.81m/s²). Check critical values against the manufacturer's current catalogue.</p>
+  <p>Axes follow AS 4100: x is the horizontal axis (SPACE GASS z), y is the vertical axis (SPACE GASS y). For angles, zeds and rails the stored values are principal axis values.</p>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DK=['D','Bt','Bb','Btw','Bbw','Tt','Tb','Tw','Hf','Rr'];
+const DENS={STEEL:7850,ALUMINIUM:2700,CONCRETE:2500};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DATA=null,S=[],rows=[],shown=0,sel=null,sortK=null,sortDir=1;
+const st={libs:[0],av:{Common:true,Special:true,Obsolete:false},q:'',grp:-1,req:{}};
+try{const sv=JSON.parse(localStorage.getItem('secLibState')||'null');if(sv){Object.assign(st,sv);}}catch(e){}
+const save=()=>{try{localStorage.setItem('secLibState',JSON.stringify({libs:st.libs,av:st.av,grp:st.grp}))}catch(e){}};
+
+/* number formatting: no thousands separators, no space before units */
+function f(v,sig=3){if(v==null||!isFinite(v))return '';if(v===0)return '0';const a=Math.abs(v);
+  if(a>=Math.pow(10,sig))return String(Math.round(v));
+  let d=sig-1-Math.floor(Math.log10(a));d=Math.max(0,Math.min(d,6));return String(+v.toFixed(d));}
+const norm=s=>s.toLowerCase().replace(/\*/g,'x').replace(/[\s\-\/_,]/g,'');
+const disp=s=>s.replace(/\s*\*\s*/g,'x');
+const toks=s=>s.toLowerCase().replace(/\*/g,'x').split(/[\s,;]+/).filter(Boolean);
+/* a number token must equal one of the section's dimensions (40 also finds 40.4); anything else matches part of the name */
+function hit(x,qt){for(const t of qt){if(/^\d+(\.\d+)?$/.test(t)){if(!x.nums.some(n=>n===t||n.startsWith(t+'.')))return false;}else if(!x.key.includes(norm(t)))return false;}return true;}
+
+/* derive properties for a section record */
+function derive(r){
+  const [D,Bt,Bb,Btw,Bbw,Tt,Tb,Tw]=r.d;const [A,J,Iy,Ix,Iw,Sy,Sx,al,Cy,Cz]=r.p;const t=r.t;
+  let Zx=null,Zy=null,B=Math.max(Bt,Bb);
+  const sym=['RectangularTube','RectangularBar','CeeBackToBack','LSBBackToBack'];
+  if(t==='SquareTube'||t==='SquareBar'||t==='CircularTube'||t==='CircularBar'){B=D;Zx=Ix/(D/2);Zy=Iy/(D/2);}
+  else if(t==='IShape'&&Bt===Bb){Zx=Ix/(D/2);Zy=Iy/(B/2);}
+  else if(sym.includes(t)){if(t.includes('BackToBack'))B=2*Bt;Zx=Ix/(D/2);Zy=B?Iy/(B/2):null;}
+  else if((t==='Channel'||t==='Cee'||t==='LSB')&&Bt===Bb||t==='LSB'){Zx=Ix/(D/2);Zy=B>Cz?Iy/(B-Cz):null;}
+  else if(t==='BeamTee'||t==='ColumnTee'){Zx=Cy>0?Ix/Math.max(Cy,D-Cy):null;Zy=Iy/(Bt/2);}
+  const dens=DENS[r.m];const m=dens?A*dens/1e6:null;
+  return {D,B,A,J,Ix,Iy,Iw,Sx,Sy,Zx,Zy,rx:A?Math.sqrt(Ix/A):null,ry:A?Math.sqrt(Iy/A):null,m,w:m!=null?m*9.81/1000:null,al,Cy,Cz};
+}
+
+const COLS=[
+ {k:'n',h:'Section',u:'',l:true},
+ {k:'av',h:'Avail.',u:'',l:true},
+ {k:'m',h:'Mass',u:'kg/m',s:1,dp:3},
+ {k:'D',h:'d',u:'mm',s:1},
+ {k:'B',h:'b',u:'mm',s:1},
+ {k:'A',h:'A',u:'mm²',s:1},
+ {k:'Ix',h:'Ix',u:'10⁶mm⁴',s:1e6},
+ {k:'Zx',h:'Zx',u:'10³mm³',s:1e3},
+ {k:'Sx',h:'Sx',u:'10³mm³',s:1e3},
+ {k:'rx',h:'rx',u:'mm',s:1},
+ {k:'Iy',h:'Iy',u:'10⁶mm⁴',s:1e6},
+ {k:'Zy',h:'Zy',u:'10³mm³',s:1e3},
+ {k:'Sy',h:'Sy',u:'10³mm³',s:1e3},
+ {k:'ry',h:'ry',u:'mm',s:1},
+ {k:'J',h:'J',u:'10³mm⁴',s:1e3},
+ {k:'Iw',h:'Iw',u:'10⁹mm⁶',s:1e9}
+];
+const cell=(c,x)=>{const v=x.v[c.k];return v==null||(v===0&&c.k!=='Cy')?'':f(v/c.s,c.dp||3);};
+
+function buildHead(){
+  $('hd').innerHTML=COLS.map((c,i)=>`<th class="${c.l?'l':''}" data-i="${i}" ${sortK===c.k?`aria-sort="${sortDir>0?'ascending':'descending'}"`:''}>${c.h}${c.u?`<small>${c.u}</small>`:'<small>&nbsp;</small>'}</th>`).join('');
+}
+function buildLibs(){
+  $('libs').innerHTML='<span class="lab">Libraries</span>'+DATA.libs.map((l,i)=>`<button class="chip" data-lib="${i}" aria-pressed="${st.libs.includes(i)}" title="${esc(l.desc)}">${esc(l.label)}</button>`).join('');
+}
+function buildGroups(){
+  const g=DATA.groups.map((g,i)=>({g,i})).filter(o=>st.libs.includes(o.g.lib));
+  if(!g.some(o=>o.i===st.grp))st.grp=-1;
+  $('grp').innerHTML='<option value="-1">All groups</option>'+g.map(o=>`<option value="${o.i}" ${o.i===st.grp?'selected':''}>${esc(DATA.libs[o.g.lib].code)}: ${esc(o.g.name)}</option>`).join('');
+}
+function apply(){
+  const qt=toks(st.q),R=st.req;
+  rows=S.filter(x=>{
+    const g=DATA.groups[x.r.g];
+    if(!st.libs.includes(g.lib))return false;
+    if(st.grp>=0&&x.r.g!==st.grp)return false;
+    if(!st.av[x.r.av]&&!(x.r.av===''&&st.av.Common))return false;
+    if(qt.length&&!hit(x,qt))return false;
+    const v=x.v;
+    if(R.Ix&&!(v.Ix/1e6>=R.Ix))return false;
+    if(R.Zx&&!(v.Zx!=null&&v.Zx/1e3>=R.Zx))return false;
+    if(R.Sx&&!(v.Sx/1e3>=R.Sx))return false;
+    if(R.Iy&&!(v.Iy/1e6>=R.Iy))return false;
+    if(R.A&&!(v.A>=R.A))return false;
+    if(R.D&&!(v.D>0&&v.D<=R.D))return false;
+    return true;});
+  if(sortK){const k=sortK;rows.sort((a,b)=>{let x=k==='n'||k==='av'?a.r[k]:a.v[k],y=k==='n'||k==='av'?b.r[k]:b.v[k];
+    if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,undefined,{numeric:true}):x-y)*sortDir;});}
+  shown=Math.min(250,rows.length);render();
+}
+function render(){
+  buildHead();
+  let html='',lastG=-1;const grouped=!sortK;
+  for(let i=0;i<shown;i++){const x=rows[i];
+    if(grouped&&x.r.g!==lastG){lastG=x.r.g;const g=DATA.groups[lastG];html+=`<tr class="gh"><td colspan="${COLS.length}">${esc(DATA.libs[g.lib].code)}: ${esc(g.name)}</td></tr>`;}
+    html+=`<tr data-id="${x.id}" class="${esc(x.r.av)}${sel===x?' on':''}">`+COLS.map(c=>c.k==='n'?`<td class="l nm">${esc(x.dn)}</td>`:c.k==='av'?`<td class="l"><span class="av ${esc(x.r.av)}">${esc(x.r.av==='Special'?'Special':x.r.av||'')}</span></td>`:`<td>${cell(c,x)}</td>`).join('')+'</tr>';}
+  $('tb').innerHTML=html;
+  $('count').textContent=`${rows.length} section${rows.length===1?'':'s'}`+(rows.length>shown?`, showing ${shown}`:'');
+  $('emp').hidden=rows.length>0;
+  $('moreBtn').hidden=shown>=rows.length;
+}
+
+/* ---- section drawing ---- */
+function outline(x){
+  const r=x.r,[D,Bt,Bb,Btw,Bbw,Tt,Tb,Tw,Hf,Rr]=r.d,t=r.t;
+  const P=[],L=[];let C=null;
+  const poly=a=>P.push({pts:a});
+  switch(t){
+    case 'IShape':{const w=Tw/2;poly([[-Bb/2,0],[Bb/2,0],[Bb/2,Tb],[w,Tb],[w,D-Tt],[Bt/2,D-Tt],[Bt/2,D],[-Bt/2,D],[-Bt/2,D-Tt],[-w,D-Tt],[-w,Tb],[-Bb/2,Tb]]);break;}
+    case 'Channel':poly([[0,0],[Bb,0],[Bb,Tb],[Tw,Tb],[Tw,D-Tt],[Bt,D-Tt],[Bt,D],[0,D]]);break;
+    case 'BeamTee':case 'ColumnTee':{const w=Tw/2;poly([[-w,0],[w,0],[w,D-Tt],[Bt/2,D-Tt],[Bt/2,D],[-Bt/2,D],[-Bt/2,D-Tt],[-w,D-Tt]]);break;}
+    case 'EqualAngle':case 'UnequalAngle':case 'RoundedAngle':{const b=t==='EqualAngle'?D:Bb,tt=Tw||Tb;poly([[0,0],[b,0],[b,tt],[tt,tt],[tt,D],[0,D]]);break;}
+    case 'RectangularTube':case 'SquareTube':{const b=t==='SquareTube'?D:Bt;P.push({rect:[-b/2,0,b,D,Rr||0]});P.push({rect:[-b/2+Tw,Tw,b-2*Tw,D-2*Tw,Math.max((Rr||0)-Tw,0)],neg:true});break;}
+    case 'RectangularBar':case 'SquareBar':{const b=t==='SquareBar'?D:Bt;P.push({rect:[-b/2,0,b,D,0]});break;}
+    case 'CircularTube':P.push({circ:[0,D/2,D/2]});P.push({circ:[0,D/2,D/2-Tw],neg:true});break;
+    case 'CircularBar':P.push({circ:[0,D/2,D/2]});break;
+    case 'Cee':L.push([[Bb,Tb],[Bb,0],[0,0],[0,D],[Bt,D],[Bt,D-Tt]]);break;
+    case 'CeeBackToBack':L.push([[Bt,Tt],[Bt,0],[0,0],[0,D],[Bt,D],[Bt,D-Tt]]);L.push([[-Bt,Tt],[-Bt,0],[0,0],[0,D],[-Bt,D],[-Bt,D-Tt]]);break;
+    case 'Zed':L.push([[-Bb,Tb],[-Bb,0],[0,0],[0,D],[Bt,D],[Bt,D-Tt]]);break;
+    case 'TopHat':{const bw=(Bbw||Bt)/2;L.push([[-Bb/2,0],[-bw,0],[-Bt/2,D],[Bt/2,D],[bw,0],[Bb/2,0]]);break;}
+    case 'LSB':case 'LSBBackToBack':{const s=t==='LSB'?[1]:[1,-1];for(const k of s){L.push([[0,0],[0,D]]);L.push([[0,0],[k*Bt,0],[k*Bt,Tt],[0,Tt]]);L.push([[0,D],[k*Bt,D],[k*Bt,D-Tt],[0,D-Tt]]);}break;}
+    case 'PointsShape':for(const s of (r.pts||[]))P.push({pts:s.p.map(([y,z])=>[z,y]),neg:s.neg});break;
+  }
+  return {P,L,tw:Tw||Tb||1};
+}
+function draw(){
+  const svg=$('fig');const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  if(!sel){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">No section selected</text>`;return;}
+  const o=outline(sel);
+  let xs=[],ys=[];
+  for(const p of o.P){if(p.pts)for(const [a,b] of p.pts){xs.push(a);ys.push(b);}if(p.rect){const [x,y,w,h]=p.rect;xs.push(x,x+w);ys.push(y,y+h);}if(p.circ){const [x,y,rr]=p.circ;xs.push(x-rr,x+rr);ys.push(y-rr,y+rr);}}
+  for(const l of o.L)for(const [a,b] of l){xs.push(a);ys.push(b);}
+  if(!xs.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">No geometry stored for this section</text>`;return;}
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const mL=24,mR=64,mT=24,mB=48;const sw=x1-x0||1,sh=y1-y0||1;
+  const k=Math.min((W-mL-mR)/sw,(H-mT-mB)/sh);
+  const ox=mL+((W-mL-mR)-sw*k)/2,oy=mT+((H-mT-mB)-sh*k)/2;
+  const X=a=>ox+(a-x0)*k,Y=b=>oy+(y1-b)*k;
+  let d='';
+  for(const p of o.P){
+    if(p.pts)d+='M'+p.pts.map(([a,b])=>X(a).toFixed(1)+' '+Y(b).toFixed(1)).join('L')+'Z';
+    if(p.rect){const [x,y,w,h,rr]=p.rect;const r=Math.min(rr*k,w*k/2,h*k/2),xa=X(x),xb=X(x+w),ya=Y(y+h),yb=Y(y);
+      d+=r>0.5?`M${xa+r} ${ya}H${xb-r}A${r} ${r} 0 0 1 ${xb} ${ya+r}V${yb-r}A${r} ${r} 0 0 1 ${xb-r} ${yb}H${xa+r}A${r} ${r} 0 0 1 ${xa} ${yb-r}V${ya+r}A${r} ${r} 0 0 1 ${xa+r} ${ya}Z`:`M${xa} ${ya}H${xb}V${yb}H${xa}Z`;}
+    if(p.circ){const [x,y,rr]=p.circ;const cx=X(x),cy=Y(y),R=rr*k;d+=`M${cx-R} ${cy}a${R} ${R} 0 1 0 ${2*R} 0a${R} ${R} 0 1 0 ${-2*R} 0Z`;}
+  }
+  const lw=Math.max(o.tw*k,1.6);
+  const lines=o.L.map(l=>`<path d="M${l.map(([a,b])=>X(a).toFixed(1)+' '+Y(b).toFixed(1)).join('L')}" fill="none" stroke="var(--steel)" stroke-width="${lw.toFixed(2)}" stroke-linejoin="miter"/>`).join('');
+  const v=sel.v,dD=y1-y0,dB=x1-x0;
+  const dim=(xa,ya,xb,yb,txt,vert)=>`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="var(--co2)" stroke-width="1" marker-start="url(#ar)" marker-end="url(#ar)"/>`+
+    (vert?`<text x="${xa+8}" y="${(ya+yb)/2+4}">${txt}</text>`:`<text x="${(xa+xb)/2}" y="${ya+18}" text-anchor="middle">${txt}</text>`);
+  svg.innerHTML=`<defs><marker id="ar" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L7 4L0 7Z" fill="var(--co2)"/></marker></defs>`+
+    (d?`<path d="${d}" fill="var(--steel)" fill-rule="evenodd" stroke="var(--ink)" stroke-width="1"/>`:'')+lines+
+    dim(X(x1)+16,Y(y1),X(x1)+16,Y(y0),f(dD,4),true)+
+    dim(X(x0),Y(y0)+16,X(x1),Y(y0)+16,f(dB,4),false);
+}
+const figRO=new ResizeObserver(draw);figRO.observe($('fig'));
+
+function kv(el,items){el.innerHTML=items.filter(i=>i[2]!==''&&i[2]!=null).map(([k,dsc,v])=>`<div class="k">${k}</div><div class="d">${dsc}</div><div class="v">${v}</div>`).join('');}
+const sc=(v,p,u)=>v==null||!isFinite(v)?'':(p?`${f(v/Math.pow(10,p),4)}×10${'⁰¹²³⁴⁵⁶⁷⁸⁹'[p]}${u}`:`${f(v,4)}${u}`);
+function show(x){
+  sel=x;document.querySelectorAll('#tb tr.on').forEach(t=>t.classList.remove('on'));
+  const tr=document.querySelector(`#tb tr[data-id="${x.id}"]`);if(tr)tr.classList.add('on');
+  const r=x.r,v=x.v,g=DATA.groups[r.g];
+  $('sn').textContent=x.dn;
+  $('ss').textContent=`${DATA.libs[g.lib].code}: ${g.name}  |  ${r.av||'Availability not stated'}  |  ${r.fab==='Cold_Formed'?'Cold formed':r.fab==='Hot_Rolled'?'Hot rolled / solid':r.fab||''}`;
+  const N={D:'Depth d',Bt:'Top flange width',Bb:'Bottom flange / leg',Btw:'Top web spacing',Bbw:'Bottom web spacing',Tt:'Top flange thickness / lip',Tb:'Bottom flange thickness / lip',Tw:'Web or wall thickness t',Hf:'Flange height',Rr:'Root or corner radius'};
+  kv($('dims'),DK.map((k,i)=>[k,N[k],r.d[i]?f(r.d[i],4)+'mm':'']));
+  kv($('props'),[
+    ['m','Mass per metre',v.m!=null?f(v.m,4)+'kg/m':''],['w','Self-weight',v.w!=null?f(v.w,3)+'kN/m':''],
+    ['A','Gross area',sc(v.A,0,'mm²')],
+    ['Ix','Second moment, x axis (SG Izp)',sc(v.Ix,6,'mm⁴')],['Zx','Elastic modulus, x (derived)',sc(v.Zx,3,'mm³')],['Sx','Plastic modulus, x (SG Szp)',sc(v.Sx,3,'mm³')],['rx','Radius of gyration, x',sc(v.rx,0,'mm')],
+    ['Iy','Second moment, y axis (SG Iyp)',sc(v.Iy,6,'mm⁴')],['Zy','Elastic modulus, y (derived)',sc(v.Zy,3,'mm³')],['Sy','Plastic modulus, y (SG Syp)',sc(v.Sy,3,'mm³')],['ry','Radius of gyration, y',sc(v.ry,0,'mm')],
+    ['J','Torsion constant',sc(v.J,3,'mm⁴')],['Iw','Warping constant',v.Iw?sc(v.Iw,9,'mm⁶'):''],
+    ['α','Principal axis angle',v.al?f(v.al,4)+'°':''],['Cy','Centroid offset (SG Cy)',v.Cy?f(v.Cy,4)+'mm':''],['Cz','Centroid offset (SG Cz)',v.Cz?f(v.Cz,4)+'mm':'']]);
+  const [fy,fyw,fu,fyH,fuH]=r.fy;
+  kv($('mat'),[['','Material',r.m.charAt(0)+r.m.slice(1).toLowerCase()],['fy','Yield stress (SPACE GASS default)',fy?f(fy,4)+'MPa':''],['fyw','Web yield stress',fyw?f(fyw,4)+'MPa':''],['fu','Tensile strength',fu?f(fu,4)+'MPa':''],
+    ['fy','Higher grade option',fyH?`${f(fyH,4)}MPa / fu ${f(fuH,4)}MPa`:'']]);
+  $('axnote').textContent=['EqualAngle','UnequalAngle','RoundedAngle','Zed','PointsShape'].includes(r.t)?'Ix and Iy for this shape are principal axis values (n-n and p-p). Elastic Z is not derived for it.':(v.Zx==null?'Elastic Z is not derived for this shape.':'Drawing is schematic, to scale, without root radii.');
+  draw();
+}
+
+/* ---- events ---- */
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1600);};
+const copy=async txt=>{try{await navigator.clipboard.writeText(txt);toast('Copied');}catch(e){toast('Copy was blocked by the browser');}};
+$('libs').addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;const i=+b.dataset.lib;
+  st.libs=st.libs.includes(i)?st.libs.filter(x=>x!==i):[...st.libs,i];if(!st.libs.length)st.libs=[i];buildLibs();buildGroups();save();apply();});
+document.querySelectorAll('[data-av]').forEach(b=>{b.setAttribute('aria-pressed',!!st.av[b.dataset.av]);b.addEventListener('click',()=>{st.av[b.dataset.av]=!st.av[b.dataset.av];b.setAttribute('aria-pressed',st.av[b.dataset.av]);save();apply();});});
+let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value;apply();},120);});
+$('grp').addEventListener('change',e=>{st.grp=+e.target.value;save();apply();});
+const RQ={rIx:'Ix',rZx:'Zx',rSx:'Sx',rIy:'Iy',rA:'A',rD:'D'};
+for(const id in RQ)$(id).addEventListener('input',e=>{const n=parseFloat(e.target.value);st.req[RQ[id]]=isFinite(n)&&n>0?n:0;clearTimeout(qt);qt=setTimeout(apply,150);});
+$('light').addEventListener('click',()=>{sortK='m';sortDir=1;apply();if(rows[0])show(rows[0]);});
+$('clr').addEventListener('click',()=>{for(const id in RQ)$(id).value='';st.req={};sortK=null;apply();});
+$('hd').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const c=COLS[+th.dataset.i];
+  if(sortK===c.k){if(sortDir===1)sortDir=-1;else{sortK=null;sortDir=1;}}else{sortK=c.k;sortDir=1;}apply();});
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)show(S[+tr.dataset.id]);});
+$('moreBtn').addEventListener('click',()=>{shown=Math.min(rows.length,shown+250);render();});
+$('cpName').addEventListener('click',()=>{if(sel)copy(sel.r.n);});
+$('cpProps').addEventListener('click',()=>{if(!sel)return;const v=sel.v;
+  copy([`Section\t${sel.dn}`,...COLS.slice(2).map(c=>`${c.h} (${c.u})\t${cell(c,sel)}`)].join('\n'));});
+$('csv').addEventListener('click',()=>{const q=s=>/[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;
+  copy([['Library','Group',...COLS.map(c=>c.u?`${c.h} (${c.u})`:c.h)].map(q).join(','),...rows.map(x=>{const g=DATA.groups[x.r.g];return [DATA.libs[g.lib].code,g.name,x.dn,x.r.av,...COLS.slice(2).map(c=>cell(c,x))].map(q).join(',');})].join('\n'));});
+
+/* ---- load data with progress ---- */
+(async()=>{
+  try{
+    const res=await fetch('data.json');const rd=res.body.getReader();let got=0,ch=[];
+    for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('count').textContent=`Loading section data… ${Math.round(got/1024)}KB`;}
+    const buf=new Uint8Array(got);let o=0;for(const c of ch){buf.set(c,o);o+=c.length;}
+    DATA=JSON.parse(new TextDecoder().decode(buf));
+  }catch(e){$('count').textContent='Could not load the section data. Reload the page to try again.';return;}
+  S=DATA.secs.map((r,id)=>({id,r,v:derive(r),key:norm(r.n),dn:disp(r.n),nums:r.n.toLowerCase().replace(/\*/g,'x').split(/[^0-9.]+/).filter(n=>/\d/.test(n)).map(n=>n.replace(/^\.+|\.+$/g,''))}));
+  st.libs=st.libs.filter(i=>i<DATA.libs.length);if(!st.libs.length)st.libs=[0];
+  $('src').textContent=`${S.length} sections from ${DATA.libs.length} SPACE GASS 14.5 libraries`;
+  buildLibs();buildGroups();apply();
+  const start=S.find(x=>x.r.n==='310 UB 40.4')||rows[0];if(start)show(start);
+})();
+}
+</script>
+</body>
+</html>
